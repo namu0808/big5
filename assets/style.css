@@ -410,6 +410,14 @@ svg.radar { overflow: visible; }
   .gnb .brand-name { font-size: 15px; white-space: nowrap; }
   .gnb .gnb-cta { padding: 6px 9px; }
 }
+/* 아주 좁은 휴대폰(360px) — 로그인 상태에서 [내 계정]이 화면 밖으로 17px 나가던 것(1.1.1). 간격·여백만 더 줄인다 */
+@media (max-width: 380px) {
+  .gnb .gnb-inner { gap: .25rem; padding: 0 .6rem; }
+  .gnb .gnb-menu { gap: .35rem; }
+  .gnb .brand-text { padding-left: 5px; }
+  .gnb .brand-name { font-size: 14px; }
+  .gnb .gnb-cta { padding: 6px 7px; }
+}
 
 /* 리뉴얼 8단계 휴대폰 점검(2026-11-21) — 상단 줄 링크의 누르는 곳을 44px 로. 투명한 덧칸이라 보이는 모양은 그대로 */
 .gnb a.brand-mark, .gnb a.brand-text, .gnb .gnb-menu a { position: relative; }
