@@ -6,12 +6,16 @@
  * 본인 검사만 열람 — id 만 바꿔 남의 결과를 볼 수 없다.
  * 관리자 보기(0.14.0): admin/report.php 가 admin_check 뒤 BIG5_ADMIN_REPORT 를 정하고 이 파일을 싣는다 — 어느 계정의 완료 검사든
  *  (삭제한 계정의 보존 기록 포함) 같은 결과지를 읽기 전용으로 본다. POST 는 받지 않고 성장 행동 고르기·비교 링크는 그리지 않는다.
+ * 샘플 보기(1.1.0): sample.php 가 가상 인물의 채점 결과($big5Sample)를 만들고 BIG5_SAMPLE_REPORT 를 정한 뒤 이 파일을 싣는다 — 로그인 없이 읽기 전용,
+ *  DB 를 읽지도 쓰지도 않는다. 성장 행동 고르기·인쇄 단추는 그리지 않고, 위·끝에 샘플 안내 칸을 붙인다(includes/big5_sample.php).
  * 새로고침 없는 동작(ajax=1 POST): action=growth_add | growth_remove (domain, direction, action_key)
  */
 declare(strict_types=1);
 
 $big5AdminView = defined('BIG5_ADMIN_REPORT'); // 관리자 화면에서 실은 경우 — admin_check 가 이미 관리자 로그인을 확인했다
-if (!$big5AdminView) {
+$big5SampleView = !$big5AdminView && defined('BIG5_SAMPLE_REPORT') && isset($big5Sample) && is_array($big5Sample); // sample.php 가 실은 경우 — 가상 인물, 로그인 없음
+$big5ReadOnly = $big5AdminView || $big5SampleView;
+if (!$big5ReadOnly) {
     require_once __DIR__ . '/includes/auth_check.php';
 }
 require_once __DIR__ . '/includes/test_session.php';
@@ -37,6 +41,15 @@ if ($big5AdminView) {
     // 결과지 안의 '나'는 이 검사의 주인 — 9장(받은 평가)·10장(앞선 검사)도 그 계정 기준
     $userId = (int) $session['user_id'];
     $big5User = ['id' => $userId, 'display_name' => $session['owner_label']];
+} elseif ($big5SampleView) {
+    if (big5_is_post()) { // 읽기 전용
+        http_response_code(405);
+        exit;
+    }
+    $id = 0;
+    $userId = 0;
+    $session = $big5Sample['session'];
+    $big5User = ['id' => 0, 'display_name' => $big5Sample['name'] . '(가상 인물)'];
 } else {
     $userId = (int) $big5User['id'];
     $session = $id > 0 ? big5_session_get($pdo, $id, $userId) : null;
@@ -103,13 +116,13 @@ if ($isAjax) {
 }
 
 $items = big5_items((string) $session['test_type']);
-$scores = big5_scores_load($pdo, 'session', $id);
+$scores = $big5SampleView ? $big5Sample['scores'] : big5_scores_load($pdo, 'session', $id);
 $R = big5_report_build($session, $scores, $items, $content);
 $fx = $content['fixed'];
 $D = $R['domains'];
 
 // 성장 섹션 데이터 (JS 가 textContent 로 그린다)
-$growthPayload = ['domains' => [], 'saved' => array_column(big5_growth_saved($pdo, $userId, $id), 'action_key'), 'max' => BIG5_GROWTH_MAX];
+$growthPayload = ['domains' => [], 'saved' => $big5SampleView ? $big5Sample['growth'] : array_column(big5_growth_saved($pdo, $userId, $id), 'action_key'), 'max' => BIG5_GROWTH_MAX];
 foreach ($D as $d => $x) {
     foreach (['grow', 'shadow'] as $dir) {
         $g = $growthContent[$d][$dir] ?? ['label' => '', 'actions' => []];
@@ -120,9 +133,9 @@ foreach ($D as $d => $x) {
 }
 
 // 9장: 받은 타인 평가 (요인 단위, 평가자는 관계 범주로만)
-$others = big5_others_section(array_map(static fn($x) => $x['pomp'], $D), big5_ratings_received($pdo, $userId));
+$others = big5_others_section(array_map(static fn($x) => $x['pomp'], $D), $big5SampleView ? $big5Sample['ratings'] : big5_ratings_received($pdo, $userId));
 // 10장: 바로 앞 완료 검사와 비교
-$prev = big5_session_previous($pdo, $session);
+$prev = $big5SampleView ? null : big5_session_previous($pdo, $session);
 $retest = null;
 if ($prev !== null) {
     $retest = [
@@ -163,6 +176,13 @@ if ($big5AdminView) {
     $layout_area = 'admin';
     $nav_active = 'results';
 }
+if ($big5SampleView) { // 샘플 — 검색 노출 허용(대표 결정 2026-12-06), 자기 대표 주소
+    $page_title = 'Big5 Dial 샘플 — 빅파이브 성격검사 결과지';
+    $meta_description = 'Big5 Test 결과지 샘플. 가상 인물의 다섯 다이얼과 하위 요인, 다른 사람이 본 나까지 실제 결과지 그대로 미리 볼 수 있습니다.';
+    $page_indexable = true;
+    $page_canonical = 'sample.php';
+    $body_class = 'page-report is-sample';
+}
 require __DIR__ . '/includes/header.php';
 ?>
 <?php if ($big5AdminView): /* 관리자 화면 규격(0.15.0, sbm.ai.kr doc/ADMIN-UI.md) — 머리는 .adm.adm-slim, 결과지는 .adm-report 안에 사용자 화면 그대로 */ ?>
@@ -180,6 +200,7 @@ require __DIR__ . '/includes/header.php';
 <div class="adm-report">
 <?php endif; ?>
 <div class="report" id="report">
+<?= $big5SampleView ? big5_sample_top_html($big5Sample) : '' ?>
 
 <!-- 표지 -->
 <section class="r-cover" id="cover">
@@ -207,7 +228,9 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
   <p class="r-actions no-print">
     <a class="btn btn-outline" href="#cautions">먼저 읽기: 꼭 알아야 할 일곱 가지</a>
+<?php if (!$big5SampleView): ?>
     <button type="button" class="btn btn-primary" id="btnPrint">인쇄 / PDF 저장</button>
+<?php endif; ?>
   </p>
   <nav class="r-toc no-print" aria-label="리포트 목차">
     <p class="r-toc-title">목차</p>
@@ -436,7 +459,7 @@ require __DIR__ . '/includes/header.php';
 <?php foreach ($fx['growth']['paragraphs'] as $p): ?>
   <p><?= h_lines((string) $p) ?></p>
 <?php endforeach; ?>
-<?php if (!$big5AdminView): ?>
+<?php if (!$big5ReadOnly): ?>
   <p class="muted no-print"><?= h((string) $fx['growth']['how_to']) ?></p>
   <div class="r-growth no-print" id="growthApp"
        data-growth-b64="<?= h(base64_encode((string) json_encode($growthPayload, JSON_UNESCAPED_UNICODE))) ?>"
@@ -758,6 +781,7 @@ foreach ($savedKeys as $k): if (!isset($savedText[$k])) { continue; } ?>
   </ul>
 </section>
 
+<?= $big5SampleView ? big5_sample_end_html() : '' ?>
 <!-- 인쇄본 꼬리말: 쪽 아래 여백(@page)에 쪽마다 찍힌다. 화면에는 리포트 끝에 한 번 보인다 -->
 <p class="print-footer muted"><?= h((string) $big5User['display_name']) ?> · 검사일 <?= h($R['date']) ?> · <?= h((string) $fx['print_footer']) ?></p>
 <?php
@@ -770,4 +794,5 @@ $footerText = (string) $big5User['display_name'] . ' · 검사일 ' . $R['date']
 <?php if ($big5AdminView): ?>
 </div>
 <?php endif; ?>
+<?= $big5SampleView ? big5_sample_dock_html() : '' ?>
 <?php require __DIR__ . '/includes/footer.php';

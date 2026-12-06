@@ -1,8 +1,9 @@
-# 다이얼 FTP 배포 파일 목록 (20261110) — 서버 {홈}/www/big5/ 기준, 66개
+# 다이얼 FTP 배포 파일 목록 (20261206) — 서버 {홈}/www/big5/ 기준, 72개
 # 0.9.x 에서 올릴 때 1회: migrate_sbm_users.php (1time/, 실행 후 삭제) / 새 설치 때만: install.php (1time/install.php, 실행 후 삭제)
 # 웹루트 밖: {홈}/config/big5_db.php (doc/big5_db.sample.php 로 만듦) / 공통 계정 코어 {홈}/www/core/ 는 sbm.ai.kr 묶음
 .htaccess
 account.php
+admin/analysis.php
 admin/content.php
 admin/export.php
 admin/index.php
@@ -10,6 +11,8 @@ admin/items.php
 admin/login.php
 admin/logout.php
 admin/norms.php
+admin/report.php
+admin/results.php
 admin/users.php
 assets/admin.css
 assets/copy.js
@@ -29,12 +32,14 @@ data/content/relations.json
 data/content/work.json
 data/items_120.json
 data/items_20.json
+data/sample_report.json
 history.php
 includes/.htaccess
 includes/admin_check.php
 includes/admin_stats.php
 includes/auth.php
 includes/auth_check.php
+includes/big5_sample.php
 includes/big5_schema.php
 includes/bootstrap.php
 includes/content_check.php
@@ -66,4 +71,5 @@ logout.php
 rate.php
 register.php
 report.php
+sample.php
 test.php

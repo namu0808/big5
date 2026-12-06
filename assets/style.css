@@ -419,3 +419,42 @@ svg.radar { overflow: visible; }
 /* 결과지 목차·기록 고르기 — 휴대폰에서 엄지로 누르기 쉽게(44px) */
 .h-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
 @media (max-width: 900px) { .r-toc li { margin: 0; } .r-toc a { display: block; padding: 13px 0; } }
+
+/* ============ 샘플 지도(sample.php, 대표 결정 2026-12-06) ============
+ * 가상 인물의 지도를 로그인 없이 보여 주는 화면의 위 안내 칸·끝 시작 칸·아래 붙박이 줄. 네 도구(SBM MAP·YET MAP·PEAR MAP·Big5 Test)가 같은 모양을 쓴다.
+ * 색은 사이트 주조색(맑은 바이올렛) — 지도 본문에는 손대지 않는다. 인쇄 때는 모두 숨긴다. */
+.sample-top, .sample-end, .sample-dock {
+  --sp: var(--color-main, #6B4EDB); --sp-hover: var(--color-main-hover, #5A3EC8); --sp-ink: var(--color-main-ink, #3E2A99); --sp-soft: var(--color-main-soft, #F3F0FD); --sp-line: #D6CCF6;
+  --sp-text: #1C2230; --sp-text-2: #4F5868;
+}
+.sample-top { background: var(--sp-soft); border: 1px solid var(--sp-line); border-radius: 14px; padding: 1rem 1.1rem 1.1rem; margin: 0 0 1.75rem; text-align: left; }
+.sample-kicker { display: inline-block; font-size: 12.5px; font-weight: 700; line-height: 1.6; letter-spacing: .02em; color: #fff; background: var(--sp); border-radius: 999px; padding: 2px 12px; margin: 0 0 .5rem; }
+.sample-who { font-size: 15px; line-height: 1.7; color: var(--sp-text); margin: 0; }
+.sample-who b { font-weight: 700; color: var(--sp-ink); }
+.sample-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 0; }
+.sample-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border: 1px solid var(--sp-line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--sp-ink); text-decoration: none; white-space: nowrap; }
+.sample-tabs a:hover { border-color: var(--sp); }
+.sample-tabs a[aria-current="page"] { background: var(--sp); border-color: var(--sp); color: #fff; font-weight: 700; }
+.sample-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--sp); border-radius: 999px; background: var(--sp); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.sample-go:hover, .sample-go:focus-visible { background: var(--sp-hover); border-color: var(--sp-hover); color: #fff; }
+.sample-end { margin: 2.75rem 0 0; padding: 2rem 1.1rem; border-radius: 14px; background: var(--sp-soft); text-align: center; }
+.sample-end-t { font-size: 20px; font-weight: 700; line-height: 1.5; color: var(--sp-text); margin: 0 0 .4rem; }
+.sample-end-d { font-size: 15px; line-height: 1.7; color: var(--sp-text-2); margin: 0 0 1.1rem; }
+.sample-end-n { font-size: 13.5px; line-height: 1.6; color: var(--sp-text-2); margin: .9rem 0 0; }
+.sample-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: rgba(255, 255, 255, .97); border-top: 1px solid #E5E3EE; box-shadow: 0 -4px 18px rgba(28, 34, 48, .07); }
+.sample-dock-in { max-width: 1100px; margin: 0 auto; padding: .55rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.sample-dock p { font-size: 13.5px; line-height: 1.45; color: var(--sp-text-2); margin: 0; }
+.sample-dock p b { color: var(--sp-ink); font-weight: 700; }
+.sample-dock .sample-go { min-height: 44px; padding: 0 18px; font-size: 14px; flex-shrink: 0; }
+body.is-sample { padding-bottom: 66px; }
+.sample-btn-note { font-size: 13.5px; }
+@media (max-width: 480px) {
+  .sample-dock-in { padding: .5rem .9rem; }
+  .sample-dock p span { display: none; }
+  .sample-end-t { font-size: 18px; }
+}
+@media print {
+  .sample-top, .sample-end, .sample-dock { display: none !important; }
+  body.is-sample { padding-bottom: 0; }
+}
+.sample-link { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin: 1.25rem 0 0; }

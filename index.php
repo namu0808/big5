@@ -33,6 +33,7 @@ $mini = big5_url('consent.php?type=mini20');
     <a class="btn btn-primary btn-lg" href="<?= h($full) ?>">정식 검사<span class="btn-note">120문항 · 약 15분</span></a>
     <a class="btn btn-outline btn-lg" href="<?= h($mini) ?>">간이 검사<span class="btn-note">20문항 · 약 3분</span></a>
   </div>
+  <p class="sample-link"><a class="btn btn-outline" id="btn-sample" href="<?= h(big5_url('sample.php')) ?>">Big5 Dial(결과지) 샘플 보기</a> <span class="muted sample-btn-note">어떤 결과지를 받게 되는지 먼저 볼 수 있습니다.</span></p>
 <?php if ($user !== null): ?>
   <p class="hero-sub"><?= h($user['display_name']) ?>님, 반갑습니다. <a href="<?= h(big5_url('history.php')) ?>">내 기록 보기</a></p>
 <?php else: ?>

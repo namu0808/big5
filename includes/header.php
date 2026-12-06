@@ -3,7 +3,7 @@
  * 공통 머리 — 페이지가 설정하는 변수:
  *   $page_title(문자열), $layout_area('user'|'admin'), $nav_active(메뉴 키), $hide_nav(bool),
  *   $body_class(문자열), $extra_css(경로 배열, assets/ 기준), $extra_head(이미 이스케이프된 HTML — 쓰지 않는 것이 원칙)
- *   $page_indexable(bool, 검색 노출 허용 — 시작 화면만), $meta_description(문자열, 검색 결과 요약)
+ *   $page_indexable(bool, 검색 노출 허용 — 시작 화면·샘플 결과지), $page_canonical(앱 안 경로 — 없으면 앱 첫 화면), $meta_description(문자열, 검색 결과 요약)
  * 관리자 화면($layout_area 'admin')은 사이트 공통 관리자 규격(sbm.ai.kr doc/ADMIN-UI.md, 0.15.0): 머리 세 줄·공용 CSS /assets/admin.css.
  */
 declare(strict_types=1);
@@ -46,7 +46,7 @@ $big5Nav = $layout_area === 'admin'
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php if ($page_indexable): ?>
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="<?= h(big5_origin() . big5_url('')) ?>">
+<link rel="canonical" href="<?= h(big5_origin() . big5_url(isset($page_canonical) && is_string($page_canonical) ? $page_canonical : '')) ?>">
 <?php else: ?>
 <meta name="robots" content="noindex">
 <?php endif; ?>
@@ -56,7 +56,7 @@ $big5Nav = $layout_area === 'admin'
 <meta property="og:site_name" content="SBM 공부력 지도">
 <meta property="og:title" content="<?= h($page_title !== '' ? $page_title : 'Big5 Test — 빅파이브(Big5) 성격 검사') ?>">
 <meta property="og:description" content="<?= h($meta_description) ?>">
-<meta property="og:url" content="<?= h(big5_origin() . big5_url('')) ?>">
+<meta property="og:url" content="<?= h(big5_origin() . big5_url(isset($page_canonical) && is_string($page_canonical) ? $page_canonical : '')) ?>">
 <meta property="og:image" content="<?= h(big5_origin() . '/assets/img/og.jpg') ?>">
 <?php endif; ?>
 <meta name="referrer" content="same-origin">
