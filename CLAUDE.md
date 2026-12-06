@@ -34,6 +34,7 @@
 - 앱 쿼리는 표준 SQL만 (SQLite 검증이 돌아야 함). `NOW()` 대신 `big5_now()`
 - 해석 문구는 `data/content/*.json`, 문항은 `data/items_*.json` — 코드와 분리. 문항 JSON 은 `data/source/master_*.csv`(원문 대조 확정본, `php tests/source_compare.php`)로만 만든다. `data/`·`includes/`·`tests/`는 `Deny from all`
 - 버전 단일 원본 `includes/version.php` — 기능 추가 MINOR, 고침·문구 PATCH
+- **버전 규칙(대표 지시 2026-12-06)**: 사이트의 검사 버전은 정식 판 번호로 조정했다(SBM MAP 1.5.0 · YET MAP 1.0.0 · PEAR MAP 1.0.0 · Big5 Test 1.0.0). **홈(sbm.ai.kr)의 버전은 네 검사 중 가장 높은 버전과 같게 둔다** — 이 앱의 버전을 올려 네 검사 중 가장 높아지면(또는 이미 가장 높은 앱이면) 홈 저장소 `includes/version.php` 의 `SBM_VERSION` 도 같은 번호로 올려 함께 배포한다(홈 `tests/version_test.php` 가 본다)
 
 ## 코딩 원칙
 1. PDO + Prepared Statements만 (mysqli·SQL 문자열 연결 금지)
@@ -89,6 +90,7 @@
   - 기록: 2026-11-21 → `3569f96` (0.16.0 — 리포지셔닝: 앱 이름 Dial → Big5 Test, 결과지 이름 Big5 Dial, 사이트 이름 SBM 공부력 지도, 막 끝낸 결과지 위 'Big5 Dial이 그려졌습니다' / 홈 0.14.1 `0b419e5`·공부력 진단 0.11.0 `24c38e6`·PEAR 0.4.0 `53d880d`·YET 0.4.0 `8a47377` 과 함께 / 대표 실서버 확인 / 태그 막힘)
   - 기록: 2026-11-21 → `b26fbba` (0.16.1 — 리포지셔닝 6단계 색: 강조·상단 줄 맑은 바이올렛, 다섯 요인 색에서 청록·파랑 뺌 / 홈 0.15.0 `510c3ff`·공부력 진단 0.11.1 `97e80e8`·PEAR 0.4.1 `2a4f0d8`·YET 0.4.1 `f133b6c` 과 함께 / 대표 실서버 확인 / 태그 막힘)
   - 기록: 2026-11-21 → `b0f1626` (0.16.2 — 리포지셔닝 7·8단계: 관리자 CSV 맨 끝 칸 research_consent(남이 해 준 평가는 해당 없음), 동의하지 않은 계정은 공통 동의 화면으로(관리자 제외), 휴대폰 점검 — 상단 줄 링크 44px·작은 단추 44px·결과지 목차 줄 간격 / 홈 0.16.0 `0a6c20a`·공부력 진단 0.11.2 `8af2bd7`·PEAR 0.4.2 `d097984`·YET 0.4.2 `22e38b1` 과 함께 / 대표 실서버 확인 / 태그 막힘)
+  - 기록: 2026-12-06 → `33358a5` (1.0.0 — 버전 번호 조정(대표 지시): 0.16.2 → 1.0.0, 기능 변경 없음, `includes/version.php` 하나 / SBM MAP 1.5.0 `d982762`·YET 1.0.0 `af98973`·PEAR 1.0.0 `7d59b09` 와 함께 / 대표 실서버 확인 / 태그 막힘)
 
 ## 배포
 - 제외: `doc/`, `tests/`, `1time/`(설치 때만 install.php 를 앱 루트로), `data/source/`, `data/review_*.md`, `CLAUDE.md`, 점(.)으로 시작하는 파일(단 `.htaccess`는 올린다)
